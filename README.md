@@ -12,8 +12,10 @@ updates live as their files change. This repository holds only what you need to 
 - the Scoop bucket (`bucket/shipwrit-viewer.json`).
 
 Shipwrit Viewer, and the ledger plugin bundled with it, are used under the
-[Shipwrit Viewer beta terms](TERMS.md), which the installer's licence page also shows. The terms
-are a draft until their bracketed placeholders are filled in.
+[Shipwrit Viewer beta terms](TERMS.md). The installer shows them when you run it yourself; the
+PowerShell install (which runs it silently) and Scoop (which installs the zip) don't, so read them
+here first. A copy is also in the app's `resources\legal` folder. The terms are a draft until
+their bracketed placeholders are filled in.
 
 The Viewer's source is private and isn't here. The "Source code" archives GitHub attaches to each
 release hold this repository's files (this README, `install.ps1`, the bucket), not the Viewer's.
