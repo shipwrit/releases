@@ -12,8 +12,8 @@
 # 4. A commit is made only when the manifest changed, and pushed with this repo's own
 #    GITHUB_TOKEN (contents: write, nothing else).
 #
-# Before this can run, set SCOOP_REF below to a reviewed ScoopInstaller/Scoop commit (a full SHA).
-# Until then the first step fails on purpose.
+# SCOOP_REF below pins a reviewed ScoopInstaller/Scoop commit (a full SHA); the first step
+# fails on purpose if it is not a 40-character SHA.
 name: Scoop autoupdate
 
 on:
