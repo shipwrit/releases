@@ -5,3 +5,7 @@
 *.json text eol=lf
 # Test fixtures are byte-exact: their SHA-256 values are in releases.json and SHA256SUMS.
 tests/fixtures/assets/** -text
+# GitHub Actions workflows.
+*.yml text eol=lf
+# Scoop test fixtures are byte-exact too: the tests read their line endings.
+tests/fixtures/scoop/** -text

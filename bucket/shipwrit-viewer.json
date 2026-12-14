@@ -1,0 +1,42 @@
+{
+    "##": [
+        "Shipwrit Viewer's portable build: the Windows x64 zip on this repo's GitHub Releases.",
+        ".github/workflows/scoop-autoupdate.yml keeps version, url and hash current. Until its first run after the first beta is published, the version is the expected first beta and the hash is a placeholder (64 zeros), so installing fails."
+    ],
+    "version": "0.2.0-beta.1",
+    "description": "Finds Shipwrit ledgers across projects, renders them and updates them live.",
+    "homepage": "https://github.com/shipwrit/releases",
+    "license": "Proprietary",
+    "notes": [
+        "Shipwrit Viewer is an unsigned beta. Smart App Control (Windows 11) blocks unsigned apps when it is on.",
+        "Its settings and data are in %APPDATA%, outside Scoop's folder, so 'scoop uninstall' leaves them."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/shipwrit/releases/releases/download/v0.2.0-beta.1/Shipwrit-Viewer-0.2.0-beta.1-win-x64.zip",
+            "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+    },
+    "shortcuts": [
+        [
+            "Shipwrit Viewer.exe",
+            "Shipwrit Viewer"
+        ]
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/shipwrit/releases/releases?per_page=100",
+        "jsonpath": "$[?(@.draft == false)].tag_name",
+        "regex": "v(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/shipwrit/releases/releases/download/v$version/Shipwrit-Viewer-$version-win-x64.zip",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS",
+                    "regex": "(?m)^$sha256  $basename\\r?$"
+                }
+            }
+        }
+    }
+}

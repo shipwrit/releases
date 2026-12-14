@@ -1,0 +1,123 @@
+# Keeps bucket/shipwrit-viewer.json, the Scoop manifest for Shipwrit Viewer's portable zip, at
+# the release install.ps1 installs by default: the highest semver among this repo's non-draft
+# releases, betas included.
+#
+# 1. scripts/Get-ScoopVersion.ps1 picks that version from the release list (the manifest's own
+#    checkver takes the newest-created release, which can be an older line's later fix).
+# 2. Scoop's bin/checkver.ps1, from a pinned ScoopInstaller/Scoop commit, rewrites the manifest for
+#    it with the manifest's autoupdate rules (url, and the zip's hash from the release's
+#    SHA256SUMS). -ForceUpdate makes it rewrite even at the same version, so the first run replaces
+#    the placeholder hash; a run with nothing new rewrites the same bytes.
+# 3. scripts/Test-ScoopManifest.ps1 checks the result against SHA256SUMS read here, not by Scoop.
+# 4. A commit is made only when the manifest changed, and pushed with this repo's own
+#    GITHUB_TOKEN (contents: write, nothing else).
+#
+# Before this can run, set SCOOP_REF below to a reviewed ScoopInstaller/Scoop commit (a full SHA).
+# Until then the first step fails on purpose.
+name: Scoop autoupdate
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scoop-autoupdate
+  cancel-in-progress: false
+
+env:
+  SCOOP_REF: set-to-a-reviewed-ScoopInstaller-Scoop-commit-sha
+  MANIFEST: bucket/shipwrit-viewer.json
+
+jobs:
+  autoupdate:
+    # A manual run from another branch would push the manifest there; only the default branch counts.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the Scoop pin
+        shell: pwsh
+        run: |
+          if ($env:SCOOP_REF -cnotmatch '^[0-9a-f]{40}$') {
+            Write-Output "::error::SCOOP_REF in .github/workflows/scoop-autoupdate.yml is '$env:SCOOP_REF', not a commit SHA. Set it to a reviewed ScoopInstaller/Scoop commit."
+            exit 1
+          }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ScoopInstaller/Scoop
+          ref: ${{ env.SCOOP_REF }}
+          path: .scoop
+          persist-credentials: false
+
+      - name: Pick the version
+        id: pick
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $list = Join-Path $env:RUNNER_TEMP 'releases.json'
+          Invoke-WebRequest -Uri "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases?per_page=100" -OutFile $list -Headers @{
+            'Authorization'        = "Bearer $env:GH_TOKEN"
+            'Accept'               = 'application/vnd.github+json'
+            'X-GitHub-Api-Version' = '2022-11-28'
+          }
+          $version = & ./scripts/Get-ScoopVersion.ps1 -Path $list
+          if ([string]::IsNullOrEmpty($version)) {
+            Write-Output "::notice::There is no published release yet, so the manifest stays as it is."
+          } else {
+            Write-Output "Version: $version"
+          }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$version"
+
+      - name: Update the manifest with Scoop's checkver
+        if: steps.pick.outputs.version != ''
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.pick.outputs.version }}
+          # checkver's own GitHub API request (the manifest's checkver url) uses it.
+          SCOOP_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $previous = Join-Path $env:RUNNER_TEMP 'previous.json'
+          Copy-Item -LiteralPath $env:MANIFEST -Destination $previous
+          & ./.scoop/bin/checkver.ps1 -App shipwrit-viewer -Dir bucket -Version $env:VERSION -ForceUpdate
+          $sums = Join-Path $env:RUNNER_TEMP 'SHA256SUMS'
+          Invoke-WebRequest -Uri "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$env:VERSION/SHA256SUMS" -OutFile $sums
+          & ./scripts/Test-ScoopManifest.ps1 -Path $env:MANIFEST -Version $env:VERSION -SumsPath $sums -PreviousPath $previous
+
+      # Scoop may write the file with CRLF; .gitattributes stores *.json as LF, so a run that only
+      # changed line endings shows no diff and commits nothing.
+      - name: Commit the manifest if it changed
+        id: commit
+        if: steps.pick.outputs.version != ''
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.pick.outputs.version }}
+        run: |
+          git diff --quiet -- $env:MANIFEST
+          if ($LASTEXITCODE -eq 0) {
+            Write-Output "The manifest is unchanged, so there is nothing to commit."
+            exit 0
+          }
+          if ($LASTEXITCODE -ne 1) { exit $LASTEXITCODE }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- $env:MANIFEST
+          git commit --quiet -m "Update shipwrit-viewer to $env:VERSION"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value 'committed=true'
+          Write-Output "Committed shipwrit-viewer $env:VERSION."
+
+      - name: Push
+        if: steps.commit.outputs.committed == 'true'
+        shell: pwsh
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git push origin "HEAD:refs/heads/$env:BRANCH"
