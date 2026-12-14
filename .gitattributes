@@ -1,0 +1,7 @@
+# PowerShell scripts are CRLF in every checkout: the Windows PowerShell convention, and what
+# raw.githubusercontent.com serves for `irm | iex` (both 5.1 and 7 read CRLF and LF alike).
+*.ps1 text eol=crlf
+*.md text eol=lf
+*.json text eol=lf
+# Test fixtures are byte-exact: their SHA-256 values are in releases.json and SHA256SUMS.
+tests/fixtures/assets/** -text
