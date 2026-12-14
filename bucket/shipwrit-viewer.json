@@ -4,7 +4,7 @@
         ".github/workflows/scoop-autoupdate.yml keeps version, url and hash current. Until its first run after the first beta is published, the version is the expected first beta and the hash is a placeholder (64 zeros), so installing fails."
     ],
     "version": "0.2.0-beta.1",
-    "description": "Finds Shipwrit ledgers across projects, renders them and updates them live.",
+    "description": "Finds Shipwrit ledgers across projects and renders them; the view updates live as their files change.",
     "homepage": "https://github.com/shipwrit/releases",
     "license": "Proprietary",
     "notes": [
