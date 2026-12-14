@@ -6,7 +6,10 @@
     "version": "0.2.0-beta.1",
     "description": "Finds Shipwrit ledgers across projects and renders them; the view updates live as their files change.",
     "homepage": "https://github.com/shipwrit/releases",
-    "license": "Proprietary",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://github.com/shipwrit/releases/blob/main/TERMS.md"
+    },
     "notes": [
         "Shipwrit Viewer is an unsigned beta. Smart App Control (Windows 11) blocks unsigned apps when it is on.",
         "Its settings and data are in %APPDATA%, outside Scoop's folder, so 'scoop uninstall' leaves them."

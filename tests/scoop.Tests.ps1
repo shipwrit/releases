@@ -99,6 +99,12 @@ Describe 'bucket/shipwrit-viewer.json as a file' {
         $manifest.architecture.'64bit'.hash | Should Match '^[0-9a-fA-F]{64}$'
     }
 
+    It 'names the license as Proprietary with the beta terms'' URL' {
+        $license = (Get-Manifest).license
+        $license.identifier | Should BeExactly 'Proprietary'
+        $license.url | Should BeExactly 'https://github.com/shipwrit/releases/blob/main/TERMS.md'
+    }
+
     It 'points url at its own version, as autoupdate writes it' {
         $manifest = Get-Manifest
         $manifest.version | Should Match '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$'
