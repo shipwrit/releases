@@ -1,5 +1,5 @@
-# PowerShell scripts are CRLF in every checkout: the Windows PowerShell convention, and what
-# raw.githubusercontent.com serves for `irm | iex` (both 5.1 and 7 read CRLF and LF alike).
+# PowerShell scripts: the repo stores LF and Windows checkouts get CRLF, the Windows PowerShell
+# convention. raw.githubusercontent.com serves the stored LF to `irm | iex`, which 5.1 and 7 read alike.
 *.ps1 text eol=crlf
 *.md text eol=lf
 *.json text eol=lf
