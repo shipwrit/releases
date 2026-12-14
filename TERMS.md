@@ -2,9 +2,9 @@ DRAFT, not reviewed by counsel. Remove this line once the terms are final.
 
 SHIPWRIT VIEWER BETA TERMS
 
-Effective date: [EFFECTIVE DATE]
+Effective date: December 14, 2026
 
-These terms are an agreement between you and [LICENSOR LEGAL NAME] ("we", "us") about the beta
+These terms are an agreement between you and Shipwrit LLC ("we", "us") about the beta
 of the Shipwrit Viewer desktop application, including the Shipwrit ledger plugin bundled with it
 and any updates we provide during the beta (together, the "Software"). By installing, copying or
 using the Software you agree to these terms. If you do not agree, do not install or use it.
@@ -65,10 +65,10 @@ THESE EXCLUSIONS OR LIMITS, SO SOME OF THEM MAY NOT APPLY TO YOU.
 
 9. Governing law
 
-These terms are governed by the laws of [JURISDICTION], without regard to its conflict-of-laws
-rules. The courts of [JURISDICTION] have exclusive jurisdiction over any dispute arising out of
-or in connection with them, except where the law of your place of residence gives you a right
-to bring proceedings elsewhere.
+These terms are governed by the laws of the State of Delaware, United States, without regard
+to its conflict-of-laws rules. The state and federal courts located in the State of Delaware
+have exclusive jurisdiction over any dispute arising out of or in connection with them, except
+where the law of your place of residence gives you a right to bring proceedings elsewhere.
 
 10. General
 
@@ -78,8 +78,8 @@ do not waive it. You may not transfer these terms; we may transfer them to a suc
 
 11. Contact
 
-[LICENSOR LEGAL NAME], [LICENSOR ADDRESS]
-[CONTACT EMAIL]
+Shipwrit LLC
+hello@shipwrit.com
 
 These terms are kept in two places that must stay identical: resources/BETA-TERMS.txt in the
 Shipwrit Viewer's source and TERMS.md in the shipwrit/releases repository
