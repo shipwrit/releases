@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SCOOP_REF: set-to-a-reviewed-ScoopInstaller-Scoop-commit-sha
+  SCOOP_REF: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f # Scoop v0.6.0
   MANIFEST: bucket/shipwrit-viewer.json
 
 jobs:
