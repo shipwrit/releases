@@ -17,7 +17,7 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/shipwrit/releases/releases/download/v0.2.0-beta.1/Shipwrit-Viewer-0.2.0-beta.1-win-x64.zip",
-            "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+            "hash": "39aab7a03b79df420bfad94636ab578bfc6c8e1644dec98b4928a68a5e12ee4f"
         }
     },
     "shortcuts": [
