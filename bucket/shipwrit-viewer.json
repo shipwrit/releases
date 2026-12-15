@@ -3,7 +3,7 @@
         "Shipwrit Viewer's portable build: the Windows x64 zip on this repo's GitHub Releases.",
         ".github/workflows/scoop-autoupdate.yml keeps version, url and hash current. Until its first run after the first beta is published, the version is the expected first beta and the hash is a placeholder (64 zeros), so installing fails."
     ],
-    "version": "0.2.0-beta.1",
+    "version": "0.2.0-beta.2",
     "description": "Finds Shipwrit ledgers across projects and renders them; the view updates live as their files change.",
     "homepage": "https://github.com/shipwrit/releases",
     "license": {
@@ -16,8 +16,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/shipwrit/releases/releases/download/v0.2.0-beta.1/Shipwrit-Viewer-0.2.0-beta.1-win-x64.zip",
-            "hash": "39aab7a03b79df420bfad94636ab578bfc6c8e1644dec98b4928a68a5e12ee4f"
+            "url": "https://github.com/shipwrit/releases/releases/download/v0.2.0-beta.2/Shipwrit-Viewer-0.2.0-beta.2-win-x64.zip",
+            "hash": "31a688cd09749b5f2dd630a076e9d078e4770c2b86c55bf10cb27331f0dcc50d"
         }
     },
     "shortcuts": [
