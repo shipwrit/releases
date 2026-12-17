@@ -37,7 +37,7 @@ later launch deletes it. Nothing is downloaded or installed until you click.
 
 **Signing in to Shipwrit.** Signing in contacts the Shipwrit server (by default
 `https://staging.shipwrit.com`, or a server you added yourself). The Viewer sends the name
-"Shipwrit Viewer on _your computer's name_", which the server shows on the approval page and keeps
+"Shipwrit Viewer", not your computer's name, which the server shows on the approval page and keeps
 as the name of the sign-in token it issues (valid for 90 days). You then sign in in your browser
 through the server's sign-in provider (see Third parties). The browser sign-in sets a session
 cookie on the server's site.
