@@ -18,9 +18,12 @@ here first. A copy is also in the app's `resources\legal` folder.
 
 <!-- TERMS.md must stay byte-identical to resources/BETA-TERMS.txt in shipwrit/viewer. Change both together. -->
 
+What the Viewer sends, what a Shipwrit server stores and what stays on your computer are in the
+[beta privacy notice](PRIVACY.md).
+
 This repository's own files (`install.ps1`, the bucket, the scripts and tests, this README) are
-under the [MIT licence](LICENSE). That doesn't cover `TERMS.md`, or Shipwrit Viewer and its builds
-on Releases, which are under the beta terms.
+under the [MIT licence](LICENSE). That doesn't cover `TERMS.md` or `PRIVACY.md`, or Shipwrit Viewer
+and its builds on Releases, which are under the beta terms.
 
 The Viewer's source is private and isn't here. The "Source code" archives GitHub attaches to each
 release hold this repository's files (this README, `install.ps1`, the bucket), not the Viewer's.
