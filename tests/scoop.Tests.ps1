@@ -105,6 +105,13 @@ Describe 'bucket/shipwrit-viewer.json as a file' {
         $license.url | Should BeExactly 'https://github.com/shipwrit/releases/blob/main/TERMS.md'
     }
 
+    It 'says in its notes that using the Viewer means accepting the beta terms, with their URL' {
+        $line = @((Get-Manifest).notes | Where-Object { $_ -like '*beta terms*' })
+        $line.Count | Should Be 1
+        $line[0] | Should Match 'accepting the Shipwrit Viewer beta terms'
+        $line[0] | Should Match ([regex]::Escape('https://github.com/shipwrit/releases/blob/main/TERMS.md'))
+    }
+
     It 'points url at its own version, as autoupdate writes it' {
         $manifest = Get-Manifest
         $manifest.version | Should Match '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$'
