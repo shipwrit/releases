@@ -16,7 +16,7 @@ Shipwrit LLC makes Shipwrit Viewer. Questions, and requests to see or delete you
 The Viewer has no analytics, telemetry, crash reporting or advertising code, and it doesn't phone
 home with how you use it. Its fonts and code are bundled with the app, so it loads none of its own
 from a font service or CDN when it runs (images in your ledgers are another matter: see below). It
-doesn't update itself: it tells you a newer version exists, and you install it yourself.
+installs an update only when you click **Update and restart** (see below).
 
 Ledgers on your computer stay there unless you publish them to a Shipwrit server (below). In
 Offline mode, the default, the Viewer doesn't sync with or read from a Shipwrit server.
@@ -30,9 +30,14 @@ Offline mode too. The request carries no account details; its `User-Agent` heade
 [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 There is no setting to turn it off yet.
 
+**Updating in place.** When you click **Update and restart**, the Viewer asks GitHub's API for the
+release list again, then downloads that release's installer and `SHA256SUMS` from GitHub, with the
+same `User-Agent`. It keeps them in a `shipwrit-viewer-update-` folder in your temp folder, and a
+later launch deletes it. Nothing is downloaded or installed until you click.
+
 **Signing in to Shipwrit.** Signing in contacts the Shipwrit server (by default
 `https://staging.shipwrit.com`, or a server you added yourself). The Viewer sends the name
-"Shipwrit Viewer on _your computer's name_", which the server shows on the approval page and keeps
+"Shipwrit Viewer", not your computer's name, which the server shows on the approval page and keeps
 as the name of the sign-in token it issues (valid for 90 days). You then sign in in your browser
 through the server's sign-in provider (see Third parties). The browser sign-in sets a session
 cookie on the server's site.
@@ -103,10 +108,10 @@ removed.
 
 - **Settings:** `%APPDATA%\scribe.ai.viewer` holds `settings.json` (the folders you scan, your
   servers and the current mode), a cache of tenant and workspace names, the last folder you picked,
-  the update check's dismissed version, the list of Claude sessions started from the app (their
-  folders, ledgers and session ids, not their output), logs, and Electron's own browser storage.
-  Its `launch` folder can hold the script that opened a Claude session in Windows Terminal, with
-  that session's prompt; the script deletes itself when it runs.
+  the update check's dismissed version, the version of an update in progress, the list of Claude
+  sessions started from the app (their folders, ledgers and session ids, not their output), logs,
+  and Electron's own browser storage. Its `launch` folder can hold the script that opened a Claude
+  session in Windows Terminal, with that session's prompt; the script deletes itself when it runs.
 - **Sign-ins:** `%USERPROFILE%\.shipwrit\credentials` holds a file per sign-in with the server,
   tenant, user name, expiry and the token itself, in plain text. The ledger plugin uses the same
   files. Anyone who can read your user folder can use the token, so sign out (or revoke the token on

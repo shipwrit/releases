@@ -101,8 +101,13 @@ works in that same window, and `-AcceptTerms` accepts the terms without the ques
 Install-ShipwritViewer -AcceptTerms
 ```
 
-To update, run the install command again: it installs the newest release. The Viewer doesn't
-update itself.
+To update, click **Update and restart** when the Viewer says a newer version is out. It downloads
+the installer, checks it against `SHA256SUMS` and GitHub's digest as `install.ps1` does, then runs
+it: the installer shows its progress, asks nothing, and reopens the Viewer. Running Claude sessions
+end when the Viewer closes, so it asks first if any are open. Rerunning the install command also
+updates it. A copy installed for all users, or an unzipped one, doesn't get the button: the Viewer
+shows the command to run instead. The button comes with 0.2.0-beta.4, so a copy older than that
+needs the command once more.
 
 ## Install with Scoop
 
@@ -127,10 +132,10 @@ To update:
 scoop update shipwrit-viewer
 ```
 
-The Viewer doesn't update itself. The Scoop install and an install made with `install.ps1` or the
-installer are separate copies, each updated its own way: rerunning `install.ps1` updates the
-installed copy, not Scoop's. Both use the same settings, in `%APPDATA%`, which `scoop uninstall`
-leaves in place.
+The Viewer doesn't update a Scoop install itself: it shows this command when a newer version is
+out. The Scoop install and an install made with `install.ps1` or the installer are separate
+copies, each updated its own way: rerunning `install.ps1` updates the installed copy, not Scoop's.
+Both use the same settings, in `%APPDATA%`, which `scoop uninstall` leaves in place.
 
 ## Download it yourself
 
