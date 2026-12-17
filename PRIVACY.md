@@ -1,6 +1,6 @@
 # Shipwrit Viewer beta privacy notice
 
-Effective [TO CONFIRM: effective date].
+Effective December 16, 2026.
 
 This notice covers the Shipwrit Viewer for Windows beta and the ledger plugin bundled with it. It
 says what leaves your computer, what we store and what stays on your machine. It isn't a full
@@ -83,7 +83,10 @@ If you sign in, the server stores:
 
 The server's code doesn't record IP addresses; the hosting provider's infrastructure sees them.
 
-[TO CONFIRM: retention periods for accounts, sign-in records, ledgers and their history, and logs.]
+We keep this data for as long as your account, tenant or ledger exists, and remove it when it is
+deleted or purged (see below). The server doesn't keep its logs in a log store. Its database
+backups are kept for 7 days, so deleted data can remain in a backup for up to 7 days after it is
+removed.
 
 ## Deleting your data
 
@@ -93,8 +96,8 @@ The server's code doesn't record IP addresses; the hosting provider's infrastruc
   so members can download their ledgers, then everything in it is purged. A short record of the
   deleted tenant (its name, short name, plan, who asked and when) is kept.
 - **Your account.** There is no way to delete your account yourself yet; deleting a tenant doesn't
-  delete your login. Email <hello@shipwrit.com> to ask. [TO CONFIRM: how account deletion requests
-  are handled, and how long they take.]
+  delete your login. Email <hello@shipwrit.com> from the address on your account to ask, and we'll
+  delete your account and sign-ins within 30 days.
 
 ## What stays on your computer
 
@@ -115,23 +118,19 @@ Uninstalling the Viewer leaves these in place; delete the folders to remove them
 
 ## Third parties
 
-- **GitHub** serves the update check, these downloads and `install.ps1`, and may be a sign-in
-  provider.
-- **Microsoft Azure** hosts the Shipwrit server and its PostgreSQL database
-  [TO CONFIRM: Azure region].
-- **The sign-in provider:** Auth0 or GitHub [TO CONFIRM: which provider(s) the hosted service
-  uses]. It receives what you give it when you sign in, and passes the server your login name and
-  email address.
-- **Email:** invitation and tenant deletion emails are sent through an SMTP provider (Resend by
-  default) [TO CONFIRM: email provider].
+- **GitHub** serves the update check, these downloads and `install.ps1`.
+- **Microsoft Azure** hosts the Shipwrit server and its PostgreSQL database, in the United States.
+- **Auth0** (Okta) handles signing in. It receives what you give it when you sign in, and passes
+  the server your login name and email address.
+- **Resend** sends invitation and tenant deletion emails.
 - **Anthropic,** for Claude sessions, as above; you deal with Anthropic directly.
 
-[TO CONFIRM: We don't sell your data or share it with anyone else, except where the law requires
-it.]
+We don't sell your data or share it with anyone else, except the providers above or where the law
+requires it.
 
 ## Changes to this notice
 
 We change this notice by updating this file in
 [shipwrit/releases](https://github.com/shipwrit/releases); its history shows every change, and the
-effective date above changes with it. [TO CONFIRM: how users are told about a change, such as a
-note in the next Viewer release's notes.]
+effective date above changes with it. The release notes of the next Viewer release say when it has
+changed.
