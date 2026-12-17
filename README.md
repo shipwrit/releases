@@ -12,11 +12,19 @@ updates live as their files change. This repository holds only what you need to 
 - the Scoop bucket (`bucket/shipwrit-viewer.json`).
 
 Shipwrit Viewer, and the ledger plugin bundled with it, are used under the
-[Shipwrit Viewer beta terms](TERMS.md). The installer shows them when you run it yourself; the
-PowerShell install (which runs it silently) and Scoop (which installs the zip) don't, so read them
-here first. A copy is also in the app's `resources\legal` folder.
+[Shipwrit Viewer beta terms](TERMS.md). The installer shows them when you run it yourself, and the
+PowerShell install asks you to accept them before it downloads anything. Scoop (which installs the
+zip) only mentions them in its install notes, so read them here before you install with Scoop. A
+copy is also in the app's `resources\legal` folder.
 
 <!-- TERMS.md must stay byte-identical to resources/BETA-TERMS.txt in shipwrit/viewer. Change both together. -->
+
+What the Viewer sends, what a Shipwrit server stores and what stays on your computer are in the
+[beta privacy notice](PRIVACY.md).
+
+This repository's own files (`install.ps1`, the bucket, the scripts and tests, this README) are
+under the [MIT licence](LICENSE). That doesn't cover `TERMS.md` or `PRIVACY.md`, or Shipwrit Viewer
+and its builds on Releases, which are under the beta terms.
 
 The Viewer's source is private and isn't here. The "Source code" archives GitHub attaches to each
 release hold this repository's files (this README, `install.ps1`, the bucket), not the Viewer's.
@@ -43,16 +51,34 @@ In Windows PowerShell 5.1 or PowerShell 7, no admin rights needed:
 irm https://raw.githubusercontent.com/shipwrit/releases/main/install.ps1 | iex
 ```
 
+Before it downloads anything, the script links the [beta terms](TERMS.md) and the
+[privacy notice](PRIVACY.md) and asks:
+
+```text
+Do you accept the Shipwrit Viewer beta terms? [y/N]:
+```
+
+Type `y` to go on. Anything else stops it with nothing downloaded or installed.
+
+Where nothing can answer the question (a script, a scheduled task, `powershell -NonInteractive`),
+the script doesn't ask: it stops, unless you accept the terms up front. Set `SHIPWRIT_ACCEPT_TERMS`
+to `1` in the same command:
+
+```powershell
+$env:SHIPWRIT_ACCEPT_TERMS = '1'; irm https://raw.githubusercontent.com/shipwrit/releases/main/install.ps1 | iex
+```
+
 What the script does:
 
-1. Lists this repository's releases from the GitHub API and picks the highest version among them,
+1. Shows the terms and the privacy notice and checks you accept the terms, as above.
+2. Lists this repository's releases from the GitHub API and picks the highest version among them,
    betas included. (The API allows 60 unauthenticated calls an hour per IP address; past that the
    script says so and stops.)
-2. Downloads that release's installer and `SHA256SUMS` to a new temporary folder.
-3. Checks the installer's SHA-256 against `SHA256SUMS`, and the installer and `SHA256SUMS` against
+3. Downloads that release's installer and `SHA256SUMS` to a new temporary folder.
+4. Checks the installer's SHA-256 against `SHA256SUMS`, and the installer and `SHA256SUMS` against
    GitHub's own digest for each asset where GitHub gives one. Any mismatch stops it before anything
    runs.
-4. Runs the installer silently for the current user only (`/S /currentuser`), so it needs no admin
+5. Runs the installer silently for the current user only (`/S /currentuser`), so it needs no admin
    rights. Shipwrit Viewer is then in the Start menu.
 
 It removes the temporary folder whatever happens, and any failure stops it with an error without
@@ -66,9 +92,14 @@ $env:SHIPWRIT_CHANNEL = 'stable'; irm https://raw.githubusercontent.com/shipwrit
 ```
 
 There is no stable release yet, so for now this stops with a message saying so. The variable stays
-set in that window; `Remove-Item Env:SHIPWRIT_CHANNEL` clears it. Once the script has run in a
-window, its function is defined there too, so `Install-ShipwritViewer -Channel stable` (or
-`-Channel beta`) works in that same window.
+set in that window; `Remove-Item Env:SHIPWRIT_CHANNEL` clears it, as
+`Remove-Item Env:SHIPWRIT_ACCEPT_TERMS` clears the other. Once the script has run in a window, its
+function is defined there too, so `Install-ShipwritViewer -Channel stable` (or `-Channel beta`)
+works in that same window, and `-AcceptTerms` accepts the terms without the question:
+
+```powershell
+Install-ShipwritViewer -AcceptTerms
+```
 
 To update, run the install command again: it installs the newest release. The Viewer doesn't
 update itself.
@@ -86,6 +117,9 @@ Scoop installs the portable build (the zip), checks it against the SHA-256 in th
 manifest, and adds a Start menu shortcut, Shipwrit Viewer. The bucket follows the same release
 `install.ps1` picks, betas included, and is refreshed every six hours, so a new release can take
 that long to reach it.
+
+Using Shipwrit Viewer means accepting the [beta terms](TERMS.md). Scoop doesn't ask; it prints that
+in its install notes, with the terms' URL.
 
 To update:
 

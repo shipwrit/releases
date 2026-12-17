@@ -191,11 +191,22 @@ Describe 'Install-ShipwritViewer' {
         return & $global:ShipwritTestRealSignature -FilePath $FilePath
     }
     Mock Write-Host {}
+    # The terms question: never a real prompt. Tests that reach it set these.
+    Mock Test-ShipwritInteractive { return $global:ShipwritTestInteractive }
+    Mock Read-ShipwritTermsAnswer { return $global:ShipwritTestAnswer }
+    # Belt and braces: the release list and the downloads are mocked above, so these never run.
+    Mock Invoke-RestMethod { throw 'Invoke-RestMethod called' }
+    Mock Invoke-WebRequest { throw 'Invoke-WebRequest called' }
 
     $savedChannel = $env:SHIPWRIT_CHANNEL
+    $savedAcceptTerms = $env:SHIPWRIT_ACCEPT_TERMS
 
     BeforeEach {
         Remove-Item Env:SHIPWRIT_CHANNEL -ErrorAction SilentlyContinue
+        # Most tests are about the install, so the terms are accepted; the terms tests remove this.
+        $env:SHIPWRIT_ACCEPT_TERMS = '1'
+        $global:ShipwritTestInteractive = $false
+        $global:ShipwritTestAnswer = $null
         $global:ShipwritTestReleases = Get-FixtureReleases
         $global:ShipwritTestAssets = Join-Path $TestDrive ('assets-' + [guid]::NewGuid().ToString('N'))
         Copy-Item -LiteralPath (Join-Path $fixtures 'assets') -Destination $global:ShipwritTestAssets -Recurse
@@ -205,6 +216,19 @@ Describe 'Install-ShipwritViewer' {
         $global:ShipwritTestExitCode = 0
         $global:ShipwritTestStartError = $null
         $global:ShipwritTestSignature = $null
+    }
+
+    AfterEach {
+        Remove-Item Env:SHIPWRIT_ACCEPT_TERMS -ErrorAction SilentlyContinue
+    }
+
+    # Nothing was fetched: no release list, no download, no installer run.
+    function Assert-NothingDownloaded {
+        Assert-MockCalled Get-ShipwritReleases -Times 0 -Exactly -Scope It
+        Assert-MockCalled Save-ShipwritAsset -Times 0 -Exactly -Scope It
+        Assert-MockCalled Invoke-RestMethod -Times 0 -Exactly -Scope It
+        Assert-MockCalled Invoke-WebRequest -Times 0 -Exactly -Scope It
+        Assert-MockCalled Start-Process -Times 0 -Exactly -Scope It
     }
 
     # The temp folder was used and is gone.
@@ -229,6 +253,76 @@ Describe 'Install-ShipwritViewer' {
         Assert-MockCalled Write-Host -Scope It -ParameterFilter { $Object -like '*0.2.0-beta.1 is a beta*' }
         Assert-MockCalled Write-Host -Scope It -ParameterFilter { $Object -like '*0.2.0-beta.1 is installed*' }
         Assert-TempRemoved
+    }
+
+    It 'names the beta terms and the privacy notice, with their URLs, before installing' {
+        Install-ShipwritViewer -TempRoot $global:ShipwritTestTemp
+        Assert-MockCalled Write-Host -Scope It -ParameterFilter { $Object -like '*Shipwrit Viewer beta terms*' }
+        Assert-MockCalled Write-Host -Scope It -ParameterFilter { $Object -like '*https://github.com/shipwrit/releases/blob/main/TERMS.md*' }
+        Assert-MockCalled Write-Host -Scope It -ParameterFilter { $Object -like '*https://github.com/shipwrit/releases/blob/main/PRIVACY.md*' }
+    }
+
+    It '-AcceptTerms accepts the terms without asking' {
+        Remove-Item Env:SHIPWRIT_ACCEPT_TERMS
+        Install-ShipwritViewer -AcceptTerms -TempRoot $global:ShipwritTestTemp
+        Assert-MockCalled Read-ShipwritTermsAnswer -Times 0 -Exactly -Scope It
+        Assert-MockCalled Start-Process -Times 1 -Exactly -Scope It
+    }
+
+    It 'SHIPWRIT_ACCEPT_TERMS=1 accepts the terms without asking' {
+        Install-ShipwritViewer -TempRoot $global:ShipwritTestTemp
+        Assert-MockCalled Read-ShipwritTermsAnswer -Times 0 -Exactly -Scope It
+        Assert-MockCalled Write-Host -Scope It -ParameterFilter { $Object -like '*SHIPWRIT_ACCEPT_TERMS=1*' }
+        Assert-MockCalled Start-Process -Times 1 -Exactly -Scope It
+    }
+
+    It 'asks in an interactive session, and a yes downloads and installs' {
+        Remove-Item Env:SHIPWRIT_ACCEPT_TERMS
+        $global:ShipwritTestInteractive = $true
+        $global:ShipwritTestAnswer = ' Y '
+        Install-ShipwritViewer -TempRoot $global:ShipwritTestTemp
+        Assert-MockCalled Read-ShipwritTermsAnswer -Times 1 -Exactly -Scope It
+        Assert-MockCalled Save-ShipwritAsset -Times 2 -Exactly -Scope It
+        Assert-MockCalled Start-Process -Times 1 -Exactly -Scope It
+    }
+
+    It 'stops before any download when the answer is no' {
+        Remove-Item Env:SHIPWRIT_ACCEPT_TERMS
+        $global:ShipwritTestInteractive = $true
+        $global:ShipwritTestAnswer = 'n'
+        { Install-ShipwritViewer -TempRoot $global:ShipwritTestTemp } | Should Throw "didn't accept the Shipwrit Viewer beta terms"
+        Assert-MockCalled Read-ShipwritTermsAnswer -Times 1 -Exactly -Scope It
+        Assert-NothingDownloaded
+    }
+
+    It 'treats an empty answer, or anything but yes, as no' {
+        Remove-Item Env:SHIPWRIT_ACCEPT_TERMS
+        $global:ShipwritTestInteractive = $true
+        foreach ($answer in '', 'sure', 'yes please') {
+            $global:ShipwritTestAnswer = $answer
+            { Install-ShipwritViewer -TempRoot $global:ShipwritTestTemp } | Should Throw "didn't accept"
+        }
+        Assert-NothingDownloaded
+    }
+
+    It 'asks when SHIPWRIT_ACCEPT_TERMS is set to anything but 1' {
+        $env:SHIPWRIT_ACCEPT_TERMS = 'yes'
+        $global:ShipwritTestInteractive = $true
+        $global:ShipwritTestAnswer = 'n'
+        { Install-ShipwritViewer -TempRoot $global:ShipwritTestTemp } | Should Throw "didn't accept"
+        Assert-MockCalled Read-ShipwritTermsAnswer -Times 1 -Exactly -Scope It
+    }
+
+    It 'never asks in a non-interactive session, and stops before any download naming both ways to accept' {
+        Remove-Item Env:SHIPWRIT_ACCEPT_TERMS
+        $global:ShipwritTestInteractive = $false
+        $failure = $null
+        try { Install-ShipwritViewer -TempRoot $global:ShipwritTestTemp } catch { $failure = $_.Exception.Message }
+        $failure | Should Match 'nothing was downloaded or installed'
+        $failure | Should Match '-AcceptTerms'
+        $failure | Should Match 'SHIPWRIT_ACCEPT_TERMS=1'
+        Assert-MockCalled Read-ShipwritTermsAnswer -Times 0 -Exactly -Scope It
+        Assert-NothingDownloaded
     }
 
     It 'adds TLS 1.2 to the enabled protocols' {
@@ -362,7 +456,8 @@ Describe 'Install-ShipwritViewer' {
     }
 
     $env:SHIPWRIT_CHANNEL = $savedChannel
-    foreach ($name in 'ShipwritTestReleases', 'ShipwritTestAssets', 'ShipwritTestTemp', 'ShipwritTestTempDirs', 'ShipwritTestExitCode', 'ShipwritTestStartError', 'ShipwritTestSignature', 'ShipwritTestRealSignature') {
+    $env:SHIPWRIT_ACCEPT_TERMS = $savedAcceptTerms
+    foreach ($name in 'ShipwritTestInteractive', 'ShipwritTestAnswer', 'ShipwritTestReleases', 'ShipwritTestAssets', 'ShipwritTestTemp', 'ShipwritTestTempDirs', 'ShipwritTestExitCode', 'ShipwritTestStartError', 'ShipwritTestSignature', 'ShipwritTestRealSignature') {
         Remove-Variable -Scope Global -Name $name -ErrorAction SilentlyContinue
     }
 }

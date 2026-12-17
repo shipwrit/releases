@@ -8,6 +8,15 @@
 #
 #   $env:SHIPWRIT_CHANNEL = 'stable'; irm https://raw.githubusercontent.com/shipwrit/releases/main/install.ps1 | iex
 #
+# Shipwrit Viewer is used under the Shipwrit Viewer beta terms
+# (https://github.com/shipwrit/releases/blob/main/TERMS.md). Before it downloads anything the script
+# names them and asks whether you accept them; anything but yes stops it. Where it can't ask (a
+# non-interactive session), accept them up front with SHIPWRIT_ACCEPT_TERMS:
+#
+#   $env:SHIPWRIT_ACCEPT_TERMS = '1'; irm https://raw.githubusercontent.com/shipwrit/releases/main/install.ps1 | iex
+#
+# or, once the function is defined in the session, Install-ShipwritViewer -AcceptTerms.
+#
 # What it does: picks the release from the GitHub API, downloads the installer
 # (Shipwrit-Viewer-<version>-win-x64.exe) and SHA256SUMS to a new temp folder, checks the
 # installer's SHA-256 against SHA256SUMS and against GitHub's asset digest where there is one, and
@@ -158,11 +167,63 @@ function Test-ShipwritAssetDigest {
     }
 }
 
+# Whether this session can ask a question and get an answer typed in. False when PowerShell was
+# started with -NonInteractive (or an abbreviation of it), when stdin is redirected in a console
+# host, when the process isn't interactive, or when the check itself fails. `irm | iex` in a
+# console window is interactive: the pipe is inside PowerShell, not on stdin.
+function Test-ShipwritInteractive {
+    try {
+        if (-not [Environment]::UserInteractive) { return $false }
+        foreach ($arg in [Environment]::GetCommandLineArgs()) {
+            if ($arg -match '^[-/]noni') { return $false }
+        }
+        if ($Host.Name -eq 'ConsoleHost' -and [Console]::IsInputRedirected) { return $false }
+        return $true
+    } catch {
+        return $false
+    }
+}
+
+# The answer typed to the beta terms question.
+function Read-ShipwritTermsAnswer {
+    return Read-Host 'Do you accept the Shipwrit Viewer beta terms? [y/N]'
+}
+
+# Names the beta terms and the privacy notice, then returns only once the terms are accepted:
+# by -AcceptTerms, by $env:SHIPWRIT_ACCEPT_TERMS = '1', or by a yes to the question when the
+# session can ask one. Anything else throws, before anything is downloaded.
+function Confirm-ShipwritTerms {
+    param([switch]$AcceptTerms)
+    $termsUrl = 'https://github.com/shipwrit/releases/blob/main/TERMS.md'
+    $privacyUrl = 'https://github.com/shipwrit/releases/blob/main/PRIVACY.md'
+    Write-Host 'Shipwrit Viewer is used under the Shipwrit Viewer beta terms:'
+    Write-Host "  $termsUrl"
+    Write-Host 'What it sends and what a Shipwrit server keeps is in the beta privacy notice:'
+    Write-Host "  $privacyUrl"
+    if ($AcceptTerms) {
+        Write-Host 'Beta terms accepted (-AcceptTerms).'
+        return
+    }
+    if ($env:SHIPWRIT_ACCEPT_TERMS -eq '1') {
+        Write-Host 'Beta terms accepted (SHIPWRIT_ACCEPT_TERMS=1).'
+        return
+    }
+    if (-not (Test-ShipwritInteractive)) {
+        throw ("This PowerShell session can't ask whether you accept the Shipwrit Viewer beta terms ($termsUrl), so nothing was downloaded or installed. " +
+            "To accept them, set SHIPWRIT_ACCEPT_TERMS=1 before the install command (" + '$env:SHIPWRIT_ACCEPT_TERMS = ''1''' + "), or run Install-ShipwritViewer -AcceptTerms.")
+    }
+    $answer = Read-ShipwritTermsAnswer
+    if ([string]$answer -match '^\s*(y|yes)\s*$') { return }
+    throw "You didn't accept the Shipwrit Viewer beta terms, so nothing was downloaded or installed."
+}
+
 # Installs Shipwrit Viewer. -Channel beta (the default) takes the newest release, betas included;
-# -Channel stable the newest stable one. Without -Channel, $env:SHIPWRIT_CHANNEL decides.
+# -Channel stable the newest stable one. Without -Channel, $env:SHIPWRIT_CHANNEL decides. Nothing is
+# downloaded until the beta terms are accepted (see Confirm-ShipwritTerms).
 function Install-ShipwritViewer {
     param(
         [string]$Channel,
+        [switch]$AcceptTerms,
         [string]$ApiBase = 'https://api.github.com/repos/shipwrit/releases',
         [string]$TempRoot = [IO.Path]::GetTempPath()
     )
@@ -173,6 +234,8 @@ function Install-ShipwritViewer {
     if ($Channel -ne 'beta' -and $Channel -ne 'stable') {
         throw "Unknown channel '$Channel': use beta (the newest release, betas included) or stable."
     }
+
+    Confirm-ShipwritTerms -AcceptTerms:$AcceptTerms
 
     # 5.1 may still default to TLS 1.0/1.1, which GitHub refuses; add 1.2 to what's enabled.
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
